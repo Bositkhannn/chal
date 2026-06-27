@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>漢字 KANJI JOURNEY — Shadow's 28-Day Path</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #080A0F;
+    --deep: #0D1117;
+    --surface: #111827;
+    --raised: #1A2332;
+    --border: #1F2E42;
+    --crimson: #C0392B;
+    --crimson-glow: #E74C3C;
+    --gold: #D4A843;
+    --gold-dim: #8B6914;
+    --jade: #1A7A5E;
+    --jade-bright: #27AE76;
+    --mist: #8899AA;
+    --text: #D8E2EE;
+    --text-dim: #5A6A7A;
+    --white: #F0F4F8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--ink);
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── AMBIENT KANJI BACKGROUND ── */
+  .kanji-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .kanji-bg span {
+    position: absolute;
+    font-family: 'Noto Serif JP', serif;
+    color: rgba(192, 57, 43, 0.04);
+    font-size: clamp(60px, 8vw, 120px);
+    font-weight: 900;
+    user-select: none;
+    animation: drift linear infinite;
+  }
+  @keyframes drift {
+    from { transform: translateY(110vh) rotate(-10deg); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 1; }
+    to { transform: translateY(-10vh) rotate(10deg); opacity: 0; }
+  }
+
+  /* ── LAYOUT ── */
+  .app {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 4px;
+    color: var(--crimson);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .header-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 90px;
+    height: 90px;
+    border: 2px solid var(--crimson);
+    border-radius: 50%;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .header-seal::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid rgba(192,57,43,0.3);
+    border-radius: 50%;
+  }
+  .seal-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 36px;
+    font-weight: 900;
+    color: var(--crimson);
+    line-height: 1;
+  }
+  .header h1 {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(28px, 5vw, 48px);
+    font-weight: 900;
+    color: var(--white);
+    letter-spacing: -1px;
+    line-height: 1.1;
+  }
+  .header h1 span {
+    color: var(--crimson);
+  }
+  .header-sub {
+    font-size: 13px;
+    color: var(--mist);
+    margin-top: 10px;
+    letter-spacing: 1px;
+  }
+
+  /* ── OVERALL PROGRESS RING ── */
+  .progress-hub {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 32px;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .ring-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .ring-svg {
+    transform: rotate(-90deg);
+  }
+  .ring-track { fill: none; stroke: var(--border); stroke-width: 6; }
+  .ring-fill {
+    fill: none;
+    stroke: var(--crimson);
+    stroke-width: 6;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1);
+    filter: drop-shadow(0 0 6px var(--crimson));
+  }
+  .ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-pct {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .ring-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+  .progress-stats {
+    flex: 1;
+    min-width: 200px;
+  }
+  .progress-stats h2 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: 16px;
+  }
+  .stat-row {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+  }
+  .stat-desc {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .streak-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: linear-gradient(135deg, rgba(212,168,67,0.15), rgba(212,168,67,0.05));
+    border: 1px solid var(--gold-dim);
+    border-radius: 8px;
+    padding: 6px 14px;
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* ── WEEK TABS ── */
+  .week-nav {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 24px;
+  }
+  .week-tab {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .week-tab::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--crimson);
+    transform: scaleX(0);
+    transition: transform 0.2s;
+  }
+  .week-tab:hover { border-color: var(--crimson); }
+  .week-tab:hover::after { transform: scaleX(1); }
+  .week-tab.active {
+    background: rgba(192,57,43,0.1);
+    border-color: var(--crimson);
+  }
+  .week-tab.active::after { transform: scaleX(1); }
+  .week-tab-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--mist);
+    text-transform: uppercase;
+  }
+  .week-tab-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20px;
+    color: var(--crimson);
+    display: block;
+    margin: 2px 0;
+  }
+  .week-tab-prog {
+    font-size: 10px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+  .week-tab-bar {
+    height: 2px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-top: 8px;
+    overflow: hidden;
+  }
+  .week-tab-fill {
+    height: 100%;
+    background: var(--jade-bright);
+    border-radius: 2px;
+    transition: width 0.5s ease;
+  }
+
+  /* ── DAY GRID ── */
+  .days-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  @media (max-width: 600px) {
+    .days-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+  .day-pill {
+    aspect-ratio: 1;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .day-pill:hover { border-color: var(--gold); transform: translateY(-2px); }
+  .day-pill.selected {
+    background: rgba(212,168,67,0.12);
+    border-color: var(--gold);
+    box-shadow: 0 0 20px rgba(212,168,67,0.15);
+  }
+  .day-pill.completed {
+    background: rgba(39,174,118,0.08);
+    border-color: var(--jade-bright);
+  }
+  .day-pill.completed::after {
+    content: '✓';
+    position: absolute;
+    top: 4px; right: 6px;
+    font-size: 9px;
+    color: var(--jade-bright);
+    font-weight: 700;
+  }
+  .day-pill.partial {
+    border-color: var(--gold-dim);
+  }
+  .day-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--white);
+    line-height: 1;
+  }
+  .day-kanji-label {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 13px;
+    color: var(--mist);
+    margin-top: 2px;
+  }
+  .day-dot-row {
+    display: flex;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .day-dot {
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .day-dot.done { background: var(--jade-bright); }
+
+  /* ── TASK PANEL ── */
+  .task-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+  .task-panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .task-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .day-badge {
+    background: var(--crimson);
+    color: white;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    letter-spacing: 1px;
+  }
+  .task-panel-title h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--white);
+  }
+  .task-panel-title p {
+    font-size: 12px;
+    color: var(--mist);
+    margin-top: 2px;
+  }
+  .panel-prog-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+  }
+
+  /* mini progress bar in panel */
+  .panel-bar {
+    height: 3px;
+    background: var(--border);
+    overflow: hidden;
+  }
+  .panel-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson), var(--gold));
+    transition: width 0.4s ease;
+  }
+
+  .tasks-list { padding: 16px 24px 24px; }
+
+  /* ── TIME BLOCK SECTION ── */
+  .time-block {
+    margin-bottom: 20px;
+  }
+  .time-block-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--mist);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .time-block-label .block-icon {
+    width: 6px; height: 6px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+  .block-icon.morning { background: var(--gold); }
+  .block-icon.main { background: var(--crimson); }
+  .block-icon.evening { background: var(--jade-bright); }
+
+  /* ── TASK ITEM ── */
+  .task-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid rgba(31,46,66,0.5);
+    cursor: pointer;
+    transition: all 0.15s;
+    border-radius: 8px;
+  }
+  .task-item:last-child { border-bottom: none; }
+  .task-item:hover { background: rgba(255,255,255,0.02); padding-left: 4px; }
+  .task-check {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .task-item.done .task-check {
+    background: var(--jade-bright);
+    border-color: var(--jade-bright);
+  }
+  .task-item.done .task-check::after {
+    content: '✓';
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .task-item.done .task-text { text-decoration: line-through; color: var(--text-dim); }
+  .task-content { flex: 1; }
+  .task-text {
+    font-size: 14px;
+    color: var(--text);
+    line-height: 1.5;
+    transition: color 0.2s;
+  }
+  .task-meta {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 3px;
+    font-family: 'Space Mono', monospace;
+  }
+  .task-duration {
+    font-size: 10px;
+    font-family: 'Space Mono', monospace;
+    color: var(--gold-dim);
+    background: rgba(139,105,20,0.12);
+    border: 1px solid rgba(139,105,20,0.2);
+    border-radius: 4px;
+    padding: 2px 7px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ── KANJI COUNT TRACKER ── */
+  .kanji-meter {
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .kanji-meter-title {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--mist);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 8px;
+  }
+  .kanji-bar-wrap { flex: 1; min-width: 200px; }
+  .kanji-bar {
+    height: 8px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .kanji-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--crimson) 0%, var(--gold) 100%);
+    border-radius: 99px;
+    transition: width 0.6s ease;
+    position: relative;
+  }
+  .kanji-bar-fill::after {
+    content: '';
+    position: absolute;
+    top: 0; right: 0; bottom: 0;
+    width: 30px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3));
+    border-radius: 99px;
+  }
+  .kanji-nums {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+  .kanji-big {
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .kanji-big-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--crimson);
+    line-height: 1;
+    display: block;
+  }
+  .kanji-big-label {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: var(--mist);
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  /* ── NOTES ── */
+  .notes-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+  }
+  .notes-label {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--mist);
+    font-family: 'Space Mono', monospace;
+    margin-bottom: 10px;
+  }
+  .notes-textarea {
+    width: 100%;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    color: var(--text);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+  }
+  .notes-textarea:focus { border-color: var(--gold-dim); }
+  .notes-textarea::placeholder { color: var(--text-dim); }
+
+  /* ── MOTIVATIONAL BANNER ── */
+  .motivation-bar {
+    text-align: center;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    margin-top: 20px;
+  }
+  .motivation-bar p {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 15px;
+    color: var(--mist);
+    letter-spacing: 1px;
+  }
+  .motivation-bar span {
+    font-size: 11px;
+    color: var(--text-dim);
+    display: block;
+    margin-top: 4px;
+    font-style: italic;
+  }
+
+  /* ── COMPLETION MODAL ── */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(8,10,15,0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  .modal-overlay.show { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--crimson);
+    border-radius: 24px;
+    padding: 40px;
+    text-align: center;
+    max-width: 380px;
+    width: 90%;
+    transform: translateY(20px);
+    transition: transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .modal-overlay.show .modal { transform: translateY(0); }
+  .modal::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(192,57,43,0.15) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .modal-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: var(--crimson);
+    line-height: 1;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 0 20px rgba(192,57,43,0.5));
+  }
+  .modal h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+  .modal p { font-size: 14px; color: var(--mist); line-height: 1.6; }
+  .modal-btn {
+    display: inline-block;
+    margin-top: 24px;
+    background: var(--crimson);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 32px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .modal-btn:hover { background: var(--crimson-glow); transform: translateY(-1px); }
+
+  /* ── TOAST ── */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--raised);
+    border: 1px solid var(--jade-bright);
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--jade-bright);
+    font-weight: 500;
+    z-index: 200;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* ── UTILITIES ── */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 24px 0;
+  }
+  .select-prompt {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-dim);
+  }
+  .select-prompt .big-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 64px;
+    color: rgba(192,57,43,0.2);
+    display: block;
+    margin-bottom: 16px;
+  }
+  .select-prompt p { font-size: 14px; }
+
+  @media (max-width: 500px) {
+    .progress-hub { flex-direction: column; text-align: center; }
+    .stat-row { justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient floating kanji -->
+<div class="kanji-bg" id="kanjiBg"></div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-eyebrow">Shadow's Learning Path · 28 Days</div>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:16px;margin-bottom:16px;">
+      <div class="header-seal"><span class="seal-kanji">道</span></div>
+    </div>
+    <h1>漢字 <span>Journey</span></h1>
+    <p class="header-sub">N5 → N4 · 300 Kanji · One Warrior's Path</p>
+  </header>
+
+  <!-- OVERALL PROGRESS RING -->
+  <div class="progress-hub">
+    <div class="ring-wrap">
+      <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+        <circle class="ring-track" cx="50" cy="50" r="42"/>
+        <circle class="ring-fill" id="masterRing" cx="50" cy="50" r="42"
+          stroke-dasharray="264" stroke-dashoffset="264"/>
+      </svg>
+      <div class="ring-center">
+        <span class="ring-pct" id="masterPct">0%</span>
+        <span class="ring-label">done</span>
+      </div>
+    </div>
+    <div class="progress-stats">
+      <h2>Overall Progress</h2>
+      <div class="stat-row">
+        <div class="stat-item">
+          <span class="stat-num" id="statDays">0</span>
+          <div class="stat-desc">Days Done</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="statTasks">0</span>
+          <div class="stat-desc">Tasks Done</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num" id="statStreak">0</span>
+          <div class="stat-desc">Day Streak</div>
+        </div>
+      </div>
+      <div class="streak-badge" id="streakBadge">
+        🔥 <span id="streakText">Start your streak today</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- KANJI METER -->
+  <div class="kanji-meter">
+    <div class="kanji-big">
+      <span class="kanji-big-num" id="kanjiLearned">0</span>
+      <div class="kanji-big-label">Kanji Studied</div>
+    </div>
+    <div class="kanji-bar-wrap">
+      <div class="kanji-meter-title">Kanji Progress · 300 Total</div>
+      <div class="kanji-bar">
+        <div class="kanji-bar-fill" id="kanjiBarFill" style="width:0%"></div>
+      </div>
+      <div class="kanji-nums">
+        <span>0</span>
+        <span>N5 ▸ 80</span>
+        <span>N4 ▸ 220</span>
+        <span>300</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- WEEK TABS -->
+  <div class="week-nav" id="weekNav">
+    <!-- generated by JS -->
+  </div>
+
+  <!-- DAY GRID -->
+  <div class="days-grid" id="daysGrid">
+    <!-- generated by JS -->
+  </div>
+
+  <!-- TASK PANEL -->
+  <div id="taskPanel">
+    <div class="select-prompt">
+      <span class="big-kanji">日</span>
+      <p>Select a day above to begin your training</p>
+    </div>
+  </div>
+
+  <!-- MOTIVATION -->
+  <div class="motivation-bar">
+    <p id="motivationText">七転び八起き</p>
+    <span id="motivationSub">Fall seven times, rise eight — Keep going, Shadow</span>
+  </div>
+
+</div>
+
+<!-- COMPLETION MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-kanji" id="modalKanji">完</div>
+    <h2 id="modalTitle">Day Complete!</h2>
+    <p id="modalText">You've finished all tasks for today. The path forward is clear.</p>
+    <button class="modal-btn" onclick="closeModal()">続ける — Continue</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ────────────────────────────────────────────────
+// DATA — 28 days of tasks
+// ────────────────────────────────────────────────
+
+const WEEKS = [
+  { label: 'Week 1', kanji: '基', subtitle: 'N5 Core — Foundation', color: '#C0392B' },
+  { label: 'Week 2', kanji: '展', subtitle: 'N5 Complete + N4 Start', color: '#D4A843' },
+  { label: 'Week 3', kanji: '深', subtitle: 'N4 Deep Dive', color: '#1A7A5E' },
+  { label: 'Week 4', kanji: '定', subtitle: 'Consolidation & Review', color: '#8899AA' },
+];
+
+const QUOTES = [
+  ['七転び八起き', 'Fall seven times, rise eight — Keep going, Shadow'],
+  ['一期一会', 'One time, one meeting — this journey will not come again'],
+  ['継続は力なり', 'Continuity is power — show up again today'],
+  ['石の上にも三年', 'Three years on a stone — patience shapes everything'],
+  ['初心忘るべからず', "Don't forget the beginner's mind — why you started"],
+];
+
+// Kanji learned per day (cumulative by end of day)
+const KANJI_BY_DAY = [
+  12,24,36,48,60,72,80,  // week 1: ~11/day, finish N5 at day 7
+  88,96,104,112,120,132,144,  // week 2: mix N5 tail + N4 start
+  158,172,186,200,214,228,240,  // week 3: N4 deep
+  240,240,240,240,240,240,240   // week 4: review (no new)
+];
+
+const ALL_DAYS = [];
+
+// Week 1 days
+const w1topics = [
+  'Numbers & Time kanji (一二三四五六七八九十百千万年月日時分)',
+  'People & Family kanji (人男女子母父友)',
+  'Nature Part 1 (山川木林森火水土空天)',
+  'Directions & Places (上下左右中大小前後東西南北)',
+  'Verbs in kanji (見聞食飲行来出入)',
+  'Adjectives (高安長短新古) + Review Day 1-5',
+  'Week 1 Full Review — Write 50 N5 kanji from memory',
+];
+const w1sessions = [
+  { block: 'morning', tasks: ['Clear Anki reviews from yesterday', 'Read 5 example sentences on jisho.org'] },
+  { block: 'main', tasks: null }, // filled per day
+  { block: 'evening', tasks: ['Scan NHK Easy News for today\'s kanji', 'Write 3 sentences using today\'s kanji'] },
+];
+
+function makeDay(dayNum, weekNum, topicKanji, mainTasks, extraNote) {
+  const blockTasks = [
+    {
+      block: 'morning',
+      icon: 'morning',
+      label: 'Morning · 20-30 min',
+      tasks: [
+        { text: 'Clear all Anki due cards', meta: 'Spaced repetition — never skip this', duration: '15 min' },
+        { text: 'Read 3–5 example sentences for yesterday\'s kanji', meta: 'jisho.org or NHK Easy', duration: '10 min' },
+      ]
+    },
+    {
+      block: 'main',
+      icon: 'main',
+      label: 'Main Session · 60-90 min',
+      tasks: mainTasks
+    },
+    {
+      block: 'evening',
+      icon: 'evening',
+      label: 'Evening Wind-down · 30 min',
+      tasks: [
+        { text: 'Read one NHK Easy News article aloud', meta: 'nhk.or.jp/web-easy · shadow reading', duration: '15 min' },
+        { text: 'Write 3–5 sentences using today\'s new kanji', meta: 'In your kanji journal / notebook', duration: '15 min' },
+      ]
+    }
+  ];
+  if (extraNote) blockTasks[2].tasks.push({ text: extraNote, meta: 'Bonus checkpoint task', duration: '—' });
+  return { dayNum, weekNum, topicKanji, blocks: blockTasks };
+}
+
+// WEEK 1
+ALL_DAYS.push(makeDay(1,0,'一',[ 
+  { text: 'Learn Numbers & Time kanji ×17 (一二三四五六七八九十百千万年月日時分)', meta: 'Write each 5×. Build radical stories.', duration: '40 min' },
+  { text: 'Add all 17 to Anki with example words', meta: '一時 (ichiji), 月曜日 (getsuyōbi)…', duration: '20 min' },
+  { text: 'Quiz yourself: cover and recall each kanji', meta: 'Rate each: Easy / Hard / Failed', duration: '15 min' },
+]));
+ALL_DAYS.push(makeDay(2,0,'人',[
+  { text: 'Learn People & Family kanji ×7 (人男女子母父友)', meta: 'Link each to a real person you know', duration: '30 min' },
+  { text: 'Add to Anki with family vocabulary compounds', meta: '父母 (fubo), 友人 (yūjin)…', duration: '15 min' },
+  { text: 'Review Day 1 kanji — write 10 from memory', meta: 'Active recall is the key technique here', duration: '20 min' },
+  { text: 'Find 1 NHK Easy article using any Day 1–2 kanji', meta: 'Highlight every kanji you know', duration: '20 min' },
+]));
+ALL_DAYS.push(makeDay(3,0,'山',[
+  { text: 'Learn Nature kanji ×10 (山川木林森火水土空天)', meta: 'Radical breakdown: 森=木×3 (three trees)', duration: '35 min' },
+  { text: 'Add to Anki with nature compound words', meta: '山川 (sansen), 天気 (tenki)…', duration: '15 min' },
+  { text: 'Review Days 1–2 Anki deck — full pass', meta: 'Fix any cards that feel shaky', duration: '20 min' },
+  { text: 'Draw 5 kanji from memory without looking', meta: 'Test: 山 川 木 人 日', duration: '10 min' },
+]));
+ALL_DAYS.push(makeDay(4,0,'上',[
+  { text: 'Learn Direction & Place kanji ×14 (上下左右中大小前後東西南北)', meta: 'Physical gestures help: point as you say each', duration: '40 min' },
+  { text: 'Add to Anki with compass + positional examples', meta: '東京 (Tōkyō), 大中小 sizes', duration: '15 min' },
+  { text: 'Review all Days 1–3 Anki cards', meta: 'Clear 100% of due cards before moving on', duration: '20 min' },
+]));
+ALL_DAYS.push(makeDay(5,0,'見',[
+  { text: 'Learn Verb kanji ×8 (見聞食飲行来出入)', meta: 'Learn both kun + on readings for each', duration: '35 min' },
+  { text: 'Add to Anki in verb form: 食べる vs 食堂', meta: 'Two cards per kanji: standalone + compound', duration: '20 min' },
+  { text: 'Review Days 1–4 Anki deck', meta: 'Mark cards as 難しい if struggling', duration: '20 min' },
+]));
+ALL_DAYS.push(makeDay(6,0,'高',[
+  { text: 'Learn Adjective kanji ×6 (高安長短新古)', meta: 'Create antonym pairs: 高い/安い, 長い/短い, 新しい/古い', duration: '25 min' },
+  { text: 'Add antonym pairs to Anki as linked cards', meta: 'Study them together — opposites stick better', duration: '15 min' },
+  { text: 'Full review: Days 1–5 — write 30 kanji from memory', meta: 'Shuffle order, cover the reading', duration: '30 min' },
+  { text: 'Shadow-read one NHK Easy article for 10 min', meta: 'How many Week 1 kanji do you spot?', duration: '10 min' },
+]));
+ALL_DAYS.push(makeDay(7,0,'復',[
+  { text: 'Full Week 1 Anki pass — clear every due card', meta: '~80 cards, take your time', duration: '40 min' },
+  { text: 'Write 50 N5 Week 1 kanji from memory — no peeking', meta: 'One by one. Mark failed ones.', duration: '30 min' },
+  { text: 'Re-study all failed kanji with new mnemonics', meta: 'Build a story, make it weird', duration: '20 min' },
+  { text: '✦ Checkpoint: Can you read 70+ of 80 N5 kanji?', meta: 'If yes — Week 2 awaits. If no — revisit weakest group', duration: '—' },
+], 'Log your hard kanji list for the Week 4 audit'));
+
+// WEEK 2
+ALL_DAYS.push(makeDay(8,1,'手',[
+  { text: 'Learn Body kanji ×5 (手足目耳口)', meta: 'Touch each body part as you say the kanji', duration: '20 min' },
+  { text: 'Learn School/Work kanji ×6 (学校先生本文字)', meta: 'Start building: 学校 (gakkō), 先生 (sensei)', duration: '25 min' },
+  { text: 'Add all 11 to Anki with compound word examples', meta: 'Prioritize common daily vocabulary', duration: '20 min' },
+  { text: 'Review full Week 1 deck + new adds', meta: 'Clear 100% before sleep', duration: '20 min' },
+]));
+ALL_DAYS.push(makeDay(9,1,'言',[
+  { text: 'Begin N4 — Verb kanji ×9 (言話読書聞走止持使)', meta: '⚠ N4 has more readings — learn ON and KUN both', duration: '40 min' },
+  { text: 'Add to Anki in compound form (compound-first strategy)', meta: '読書 (dokusho), 話す vs 電話 (denwa)', duration: '20 min' },
+  { text: 'Review Anki — all due cards', meta: 'Pay extra attention to on/kun confusion', duration: '20 min' },
+]));
+ALL_DAYS.push(makeDay(10,1,'町',[
+  { text: 'Learn Society & Places kanji ×8 (町村国道店銀病院)', meta: 'Visualize a town map with each kanji', duration: '35 min' },
+  { text: 'Add to Anki — focus on compound pairs: 銀行, 病院, 国道', meta: 'Society kanji are high-frequency in real use', duration: '20 min' },
+  { text: 'Review all due cards + write 10 N4 kanji from memory', meta: 'Kanji you can\'t write yet = extra Anki reviews', duration: '20 min' },
+]));
+ALL_DAYS.push(makeDay(11,1,'毎',[
+  { text: 'Learn Time & Quantity kanji ×8 (毎週月何番回度)', meta: 'These appear constantly in daily Japanese', duration: '35 min' },
+  { text: 'Add Anki cards with frequency sentences', meta: '毎週月曜日 (every Monday), 何回 (how many times)', duration: '15 min' },
+  { text: 'Review Days 8–10 Anki + clear backlog', meta: 'No mercy — clear 100% of due cards', duration: '25 min' },
+]));
+ALL_DAYS.push(makeDay(12,1,'思',[
+  { text: 'Learn Feelings & Mind kanji ×8 (思考楽悲苦急', meta: 'Emotions are abstract — use personal memories', duration: '35 min' },
+  { text: 'Add to Anki with sentence-level examples', meta: '楽しい (tanoshii) vs 苦しい (kurushii)', duration: '15 min' },
+  { text: 'Review full Anki deck — all due cards', meta: 'Week 2 is heavy, keep the cadence', duration: '25 min' },
+  { text: 'Shadow-read NHK Easy — note every N4 kanji you see', meta: 'Circle what you know vs what\'s still fuzzy', duration: '15 min' },
+]));
+ALL_DAYS.push(makeDay(13,1,'複',[
+  { text: 'Learn 12 compound words using any Week 1+2 kanji', meta: '電話, 東京, 食堂, 学生, 先生, 日本語…', duration: '30 min' },
+  { text: 'Create Anki cards specifically for compound pairs', meta: 'This is how kanji appear in the wild', duration: '20 min' },
+  { text: 'Review full Week 2 Anki additions', meta: 'Sort hard cards, ease ratings', duration: '30 min' },
+]));
+ALL_DAYS.push(makeDay(14,1,'達',[
+  { text: 'Full Anki pass — clear every due card from Weeks 1+2', meta: '~140 cards. Do them all.', duration: '45 min' },
+  { text: 'Read one full NHK Easy News article + write summary', meta: 'Understand 60%+ of the kanji? You\'re on track.', duration: '30 min' },
+  { text: 'Review all failed/hard Anki cards twice', meta: 'Add new mnemonic stories to weak kanji', duration: '20 min' },
+  { text: '✦ Checkpoint: Can you identify N4 kanji vs N5 kanji?', meta: 'N4 tends to be more abstract — you\'re in new territory now', duration: '—' },
+]));
+
+// WEEK 3
+const w3groups = [
+  ['様式場計品質発', 'Government & Society kanji — these appear on signs and forms'],
+  ['海湖島花草鳥魚牛', 'Nature & Living Things — kanji for the world around you'],
+  ['力科究理研発', 'Science & Abstract Concepts — harder radicals, build stories'],
+  ['働集広建泳走乗', 'Action verbs — physical movement and building'],
+  ['度冊枚本台匹', 'Counters & classifiers — Japanese counting units'],
+  ['予定終始習練', 'Study & time management kanji — meta-studying for fluency'],
+  ['全Review', 'Week 3 consolidation — all 100 new kanji'],
+];
+w3groups.forEach((g, i) => {
+  const dayNum = 15 + i;
+  const isReview = i === 6;
+  ALL_DAYS.push(makeDay(dayNum, 2, g[0][0], isReview ? [
+    { text: 'Full Anki pass — all Week 3 kanji due cards', meta: '~240 cards in rotation now', duration: '50 min' },
+    { text: 'Write 10 random N4 kanji when called — speed test', meta: 'Use a shuffle app or ask a friend', duration: '20 min' },
+    { text: 'Kanji journal: Write 8 sentences using Week 3 kanji', meta: 'Mix emotions, places, actions — use varied kanji', duration: '25 min' },
+    { text: '✦ Checkpoint: Write any 10 N4 kanji in under 2 seconds each', meta: 'If struggling: those go back into daily review', duration: '—' },
+  ] : [
+    { text: `Learn ${g[0]} — ${g[1]}`, meta: 'Apply 3-reading rule: meaning + ON + KUN', duration: '45 min' },
+    { text: 'Add all to Anki as compound-first cards', meta: 'One compound word per kanji minimum', duration: '20 min' },
+    { text: 'Kanji journal: 3 sentences using today\'s kanji', meta: 'Make them personal — about your day, work, or goals', duration: '15 min' },
+    { text: 'Review all due Anki cards', meta: '⚠ Week 3 is the hardest — maintain the streak', duration: '20 min' },
+  ]));
+});
+
+// WEEK 4
+const w4plan = [
+  { title: 'N5 Full Audit Day 1', tasks: [
+    { text: 'Go through all 80 N5 kanji — flag any that feel slow', meta: 'Create a "red list" of weak kanji', duration: '50 min' },
+    { text: 'Write your red-list kanji 10× each with new mnemonics', meta: 'Rebuild the connection from scratch', duration: '40 min' },
+  ]},
+  { title: 'N5 Full Audit Day 2 + Remediation', tasks: [
+    { text: 'Reset red-list N5 kanji in Anki as "New" cards', meta: 'Force spaced repetition to restart for weak kanji', duration: '30 min' },
+    { text: 'Full N5 speed drill: recognize each in under 2 seconds', meta: 'Use Kanji Study app shuffle mode', duration: '40 min' },
+  ]},
+  { title: 'N4 Full Audit Day 1', tasks: [
+    { text: 'Go through N4 kanji groups 1–3 (Society, Nature, Abstract)', meta: 'Flag any you hesitate on for more than 3 seconds', duration: '60 min' },
+    { text: 'Write 5 compound words using flagged kanji', meta: 'Compound context = better retention', duration: '30 min' },
+  ]},
+  { title: 'N4 Full Audit Day 2', tasks: [
+    { text: 'Go through N4 kanji groups 4–6 (Actions, Counters, Study)', meta: 'Continue building your final red list', duration: '60 min' },
+    { text: 'Full Anki review — all 300 kanji deck', meta: 'No skipping. This is the foundation test.', duration: '30 min' },
+  ]},
+  { title: 'Red-Flag Kanji Attack Day', tasks: [
+    { text: 'Take your full red list and create NEW Anki cards', meta: 'New images, new mnemonics, new sentences', duration: '40 min' },
+    { text: 'Write every red-flag kanji 5× with radical breakdown', meta: 'Slow, deliberate strokes — stroke order matters', duration: '40 min' },
+  ]},
+  { title: 'Speed Drill Day', tasks: [
+    { text: '300-kanji speed recognition drill — under 2 sec each', meta: 'Kanji Study app, shuffle mode, rated', duration: '60 min' },
+    { text: 'Write 20 random kanji from dictation (ask someone or use app)', meta: 'This simulates real use — no looking', duration: '30 min' },
+  ]},
+  { title: '✦ Final Immersion Day', tasks: [
+    { text: 'Read 3–4 NHK Easy News articles in full', meta: 'Track % of kanji you recognize — aim for 75%+', duration: '60 min' },
+    { text: 'Read one chapter of Yotsuba&! manga (furigana)', meta: 'Real print Japanese — see your kanji in a story', duration: '40 min' },
+    { text: 'Watch 1 Comprehensible Japanese video (elementary)', meta: 'Listen + spot every kanji you recognize', duration: '30 min' },
+    { text: '✦ FINAL: Write the 10 kanji that matter most to YOU', meta: 'Your personal favorites from this 28-day journey', duration: '—' },
+  ]},
+];
+w4plan.forEach((d, i) => {
+  ALL_DAYS.push(makeDay(22 + i, 3, '定', d.tasks.map(t => ({ ...t }))));
+});
+
+// ────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────
+const LS_KEY = 'kanji_journey_v2';
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; }
+  catch { return {}; }
+}
+function saveState(s) {
+  localStorage.setItem(LS_KEY, JSON.stringify(s));
+}
+
+let state = loadState();
+let selectedDay = null;
+let selectedWeek = 0;
+
+// ────────────────────────────────────────────────
+// TASK KEY HELPER
+// ────────────────────────────────────────────────
+function taskKey(dayNum, blockIdx, taskIdx) {
+  return `d${dayNum}_b${blockIdx}_t${taskIdx}`;
+}
+function isTaskDone(dayNum, blockIdx, taskIdx) {
+  return !!state[taskKey(dayNum, blockIdx, taskIdx)];
+}
+function toggleTask(dayNum, blockIdx, taskIdx) {
+  const k = taskKey(dayNum, blockIdx, taskIdx);
+  state[k] = !state[k];
+  saveState(state);
+}
+function notesKey(dayNum) { return `notes_d${dayNum}`; }
+function dayTotalTasks(dayNum) {
+  const d = ALL_DAYS[dayNum - 1];
+  return d.blocks.reduce((sum, b) => sum + b.tasks.length, 0);
+}
+function dayDoneTasks(dayNum) {
+  const d = ALL_DAYS[dayNum - 1];
+  let count = 0;
+  d.blocks.forEach((b, bi) => b.tasks.forEach((_, ti) => {
+    if (isTaskDone(dayNum, bi, ti)) count++;
+  }));
+  return count;
+}
+function isDayComplete(dayNum) {
+  return dayDoneTasks(dayNum) >= dayTotalTasks(dayNum);
+}
+
+// ────────────────────────────────────────────────
+// STATS
+// ────────────────────────────────────────────────
+function computeStats() {
+  let totalTasks = 0, doneTasks = 0, daysComplete = 0;
+  ALL_DAYS.forEach((d, i) => {
+    const dn = i + 1;
+    const tot = dayTotalTasks(dn);
+    const done = dayDoneTasks(dn);
+    totalTasks += tot;
+    doneTasks += done;
+    if (done >= tot) daysComplete++;
+  });
+  // streak: consecutive completed days from day 1
+  let streak = 0;
+  for (let i = 0; i < 28; i++) {
+    if (isDayComplete(i + 1)) streak++;
+    else break;
+  }
+  return { totalTasks, doneTasks, daysComplete, streak };
+}
+
+function getKanjiLearned() {
+  // sum up kanji from completed days
+  let max = 0;
+  ALL_DAYS.forEach((d, i) => {
+    const dn = i + 1;
+    if (isDayComplete(dn)) max = Math.max(max, KANJI_BY_DAY[i]);
+  });
+  return max;
+}
+
+// ────────────────────────────────────────────────
+// RENDER
+// ────────────────────────────────────────────────
+function renderWeekTabs() {
+  const nav = document.getElementById('weekNav');
+  nav.innerHTML = WEEKS.map((w, wi) => {
+    // progress for this week
+    const days = ALL_DAYS.filter(d => d.weekNum === wi);
+    const done = days.filter((d, li) => isDayComplete(d.dayNum)).length;
+    const pct = Math.round((done / days.length) * 100);
+    return `<div class="week-tab ${selectedWeek === wi ? 'active' : ''}" onclick="selectWeek(${wi})">
+      <div class="week-tab-num">${w.label}</div>
+      <span class="week-tab-kanji">${w.kanji}</span>
+      <div class="week-tab-prog">${done}/${days.length}</div>
+      <div class="week-tab-bar"><div class="week-tab-fill" style="width:${pct}%"></div></div>
+    </div>`;
+  }).join('');
+}
+
+function renderDaysGrid() {
+  const grid = document.getElementById('daysGrid');
+  const weekDays = ALL_DAYS.filter(d => d.weekNum === selectedWeek);
+  grid.innerHTML = weekDays.map(d => {
+    const done = dayDoneTasks(d.dayNum);
+    const total = dayTotalTasks(d.dayNum);
+    const complete = done >= total;
+    const partial = done > 0 && !complete;
+    const sel = selectedDay === d.dayNum;
+    const dots = Array.from({length: Math.min(total, 5)}, (_, i) =>
+      `<div class="day-dot ${i < done ? 'done' : ''}"></div>`).join('');
+    return `<div class="day-pill ${sel ? 'selected' : ''} ${complete ? 'completed' : partial ? 'partial' : ''}"
+      onclick="selectDay(${d.dayNum})">
+      <span class="day-num">${d.dayNum}</span>
+      <span class="day-kanji-label">${d.topicKanji}</span>
+      <div class="day-dot-row">${dots}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTaskPanel() {
+  const panel = document.getElementById('taskPanel');
+  if (!selectedDay) {
+    panel.innerHTML = `<div class="select-prompt"><span class="big-kanji">日</span><p>Select a day above to begin your training</p></div>`;
+    return;
+  }
+  const d = ALL_DAYS[selectedDay - 1];
+  const done = dayDoneTasks(selectedDay);
+  const total = dayTotalTasks(selectedDay);
+  const pct = Math.round((done / total) * 100);
+  const weekInfo = WEEKS[d.weekNum];
+  const notes = state[notesKey(selectedDay)] || '';
+
+  panel.innerHTML = `
+    <div class="task-panel">
+      <div class="panel-bar"><div class="panel-bar-fill" id="panelBar" style="width:${pct}%"></div></div>
+      <div class="task-panel-header">
+        <div class="task-panel-title">
+          <span class="day-badge">DAY ${selectedDay}</span>
+          <div>
+            <h3>${weekInfo.subtitle}</h3>
+            <p>${weekInfo.label} · Topic: ${d.topicKanji}</p>
+          </div>
+        </div>
+        <span class="panel-prog-text">${done}/${total} tasks</span>
+      </div>
+      <div class="tasks-list" id="tasksList">
+        ${d.blocks.map((block, bi) => `
+          <div class="time-block">
+            <div class="time-block-label">
+              <div class="block-icon ${block.icon}"></div>
+              ${block.label}
+            </div>
+            ${block.tasks.map((task, ti) => {
+              const done = isTaskDone(selectedDay, bi, ti);
+              return `<div class="task-item ${done ? 'done' : ''}" onclick="handleTaskClick(${selectedDay},${bi},${ti})">
+                <div class="task-check"></div>
+                <div class="task-content">
+                  <div class="task-text">${task.text}</div>
+                  ${task.meta ? `<div class="task-meta">${task.meta}</div>` : ''}
+                </div>
+                <div class="task-duration">${task.duration}</div>
+              </div>`;
+            }).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="notes-block">
+      <div class="notes-label">📝 Day ${selectedDay} Notes — your kanji journal</div>
+      <textarea class="notes-textarea" id="notesArea" placeholder="Write your kanji journal entry here… which kanji clicked today? Which ones still feel slippery? Any sentences you're proud of?"
+        onchange="saveNotes(${selectedDay})"
+        oninput="saveNotes(${selectedDay})">${notes}</textarea>
+    </div>
+  `;
+}
+
+function renderStats() {
+  const s = computeStats();
+  const pct = Math.round((s.doneTasks / s.totalTasks) * 100);
+  const circumference = 2 * Math.PI * 42;
+  const offset = circumference * (1 - pct / 100);
+  document.getElementById('masterRing').style.strokeDashoffset = offset;
+  document.getElementById('masterPct').textContent = pct + '%';
+  document.getElementById('statDays').textContent = s.daysComplete;
+  document.getElementById('statTasks').textContent = s.doneTasks;
+  document.getElementById('statStreak').textContent = s.streak;
+  const streakText = document.getElementById('streakText');
+  if (s.streak === 0) streakText.textContent = 'Start your streak today';
+  else if (s.streak < 7) streakText.textContent = `${s.streak}-day streak — keep it burning`;
+  else if (s.streak < 14) streakText.textContent = `${s.streak} days strong — you\'re dangerous`;
+  else if (s.streak < 21) streakText.textContent = `${s.streak} days — true dedication`;
+  else streakText.textContent = `${s.streak} days — 侍 warrior level`;
+
+  const kl = getKanjiLearned();
+  document.getElementById('kanjiLearned').textContent = kl;
+  document.getElementById('kanjiBarFill').style.width = Math.round((kl / 300) * 100) + '%';
+
+  // motivation quote
+  const qi = Math.floor(Date.now() / 86400000) % QUOTES.length;
+  document.getElementById('motivationText').textContent = QUOTES[qi][0];
+  document.getElementById('motivationSub').textContent = QUOTES[qi][1];
+}
+
+// ────────────────────────────────────────────────
+// INTERACTIONS
+// ────────────────────────────────────────────────
+function selectWeek(wi) {
+  selectedWeek = wi;
+  selectedDay = null;
+  renderWeekTabs();
+  renderDaysGrid();
+  renderTaskPanel();
+}
+
+function selectDay(dayNum) {
+  selectedDay = dayNum;
+  selectedWeek = ALL_DAYS[dayNum - 1].weekNum;
+  renderWeekTabs();
+  renderDaysGrid();
+  renderTaskPanel();
+  renderStats();
+  setTimeout(() => {
+    document.getElementById('taskPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 50);
+}
+
+function handleTaskClick(dayNum, bi, ti) {
+  const wasDone = isTaskDone(dayNum, bi, ti);
+  toggleTask(dayNum, bi, ti);
+  const done = isTaskDone(dayNum, bi, ti);
+
+  // update task item in DOM
+  const items = document.querySelectorAll('.task-item');
+  // re-render is simpler
+  renderTaskPanel();
+  renderDaysGrid();
+  renderStats();
+
+  if (done && !wasDone) {
+    showToast('✓ Task complete — 継続は力なり');
+  }
+
+  // check day completion
+  if (isDayComplete(dayNum) && done) {
+    setTimeout(() => showCompletionModal(dayNum), 400);
+  }
+}
+
+function saveNotes(dayNum) {
+  const ta = document.getElementById('notesArea');
+  if (ta) {
+    state[notesKey(dayNum)] = ta.value;
+    saveState(state);
+  }
+}
+
+function showCompletionModal(dayNum) {
+  const isWeekEnd = dayNum % 7 === 0;
+  const isFullEnd = dayNum === 28;
+  const mk = document.getElementById('modalKanji');
+  const mt = document.getElementById('modalTitle');
+  const mp = document.getElementById('modalText');
+  if (isFullEnd) {
+    mk.textContent = '完'; mt.textContent = '旅路 — Journey Complete!';
+    mp.textContent = 'You did it, Shadow. All 300 kanji. 28 days. The path was long — and you walked every step of it.';
+  } else if (isWeekEnd) {
+    mk.textContent = WEEKS[Math.floor((dayNum-1)/7)].kanji;
+    mt.textContent = `Week ${Math.floor((dayNum-1)/7)+1} Complete!`;
+    mp.textContent = `Another week sealed. Rest, review, and return tomorrow stronger.`;
+  } else {
+    mk.textContent = '日'; mt.textContent = `Day ${dayNum} Complete!`;
+    mp.textContent = `All tasks done. The kanji you learned today will outlast today. See you tomorrow.`;
+  }
+  document.getElementById('modalOverlay').classList.add('show');
+}
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('show');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ────────────────────────────────────────────────
+// AMBIENT KANJI BG
+// ────────────────────────────────────────────────
+const bgKanji = ['漢','字','道','力','学','書','読','人','山','水','火','木','金','土','日','月','年','時','語','文'];
+function spawnKanji() {
+  const bg = document.getElementById('kanjiBg');
+  const el = document.createElement('span');
+  el.textContent = bgKanji[Math.floor(Math.random() * bgKanji.length)];
+  el.style.left = Math.random() * 100 + 'vw';
+  el.style.fontSize = (50 + Math.random() * 80) + 'px';
+  const dur = 20 + Math.random() * 30;
+  el.style.animationDuration = dur + 's';
+  el.style.animationDelay = '0s';
+  bg.appendChild(el);
+  setTimeout(() => el.remove(), dur * 1000);
+}
+// Spawn a few right away, then drip
+for (let i = 0; i < 6; i++) setTimeout(spawnKanji, i * 1200);
+setInterval(spawnKanji, 4000);
+
+// ────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────
+renderWeekTabs();
+renderDaysGrid();
+renderTaskPanel();
+renderStats();
+
+// close modal on overlay click
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
